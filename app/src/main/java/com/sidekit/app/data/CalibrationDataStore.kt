@@ -24,6 +24,9 @@ class CalibrationDataStore(private val context: Context) {
         val KEY_HAPTICS_ENABLED = booleanPreferencesKey("tactile_haptics_enabled")
         val KEY_UNIT_PREFERENCE = stringPreferencesKey("measurement_unit_preference")
         val KEY_THEME_MODE = stringPreferencesKey("app_theme_mode")
+        val KEY_ORIENTATION = stringPreferencesKey("ruler_orientation")
+        val KEY_INDENT_FROM_EDGE = booleanPreferencesKey("indent_from_edge")
+        val KEY_KEEP_SCREEN_ON = booleanPreferencesKey("keep_screen_on")
 
         // Standard ISO/IEC 7810 ID-1 dimensions (Credit card / Driver's license)
         const val STANDARD_CARD_WIDTH_MM = 85.60f
@@ -37,6 +40,10 @@ class CalibrationDataStore(private val context: Context) {
         const val UNIT_BOTH = "BOTH"
         const val UNIT_METRIC = "METRIC"
         const val UNIT_IMPERIAL = "IMPERIAL"
+
+        const val ORIENTATION_PORTRAIT = "PORTRAIT"
+        const val ORIENTATION_LANDSCAPE = "LANDSCAPE"
+        const val ORIENTATION_AUTO = "AUTO"
 
         const val THEME_SYSTEM = "SYSTEM"
         const val THEME_LIGHT = "LIGHT"
@@ -112,6 +119,42 @@ class CalibrationDataStore(private val context: Context) {
             preferences[KEY_THEME_MODE] ?: THEME_SYSTEM
         }
 
+    val orientationFlow: Flow<String> = context.sidekitDataStore.data
+        .catch { exception ->
+            if (exception is IOException) {
+                emit(emptyPreferences())
+            } else {
+                throw exception
+            }
+        }
+        .map { preferences ->
+            preferences[KEY_ORIENTATION] ?: ORIENTATION_PORTRAIT
+        }
+
+    val indentFromEdgeFlow: Flow<Boolean> = context.sidekitDataStore.data
+        .catch { exception ->
+            if (exception is IOException) {
+                emit(emptyPreferences())
+            } else {
+                throw exception
+            }
+        }
+        .map { preferences ->
+            preferences[KEY_INDENT_FROM_EDGE] ?: false
+        }
+
+    val keepScreenOnFlow: Flow<Boolean> = context.sidekitDataStore.data
+        .catch { exception ->
+            if (exception is IOException) {
+                emit(emptyPreferences())
+            } else {
+                throw exception
+            }
+        }
+        .map { preferences ->
+            preferences[KEY_KEEP_SCREEN_ON] ?: true
+        }
+
     suspend fun setCalibrationFactor(factor: Float) {
         val clamped = factor.coerceIn(MIN_CALIBRATION_FACTOR, MAX_CALIBRATION_FACTOR)
         context.sidekitDataStore.edit { preferences ->
@@ -146,6 +189,24 @@ class CalibrationDataStore(private val context: Context) {
     suspend fun setThemeMode(mode: String) {
         context.sidekitDataStore.edit { preferences ->
             preferences[KEY_THEME_MODE] = mode
+        }
+    }
+
+    suspend fun setOrientation(orientation: String) {
+        context.sidekitDataStore.edit { preferences ->
+            preferences[KEY_ORIENTATION] = orientation
+        }
+    }
+
+    suspend fun setIndentFromEdge(enabled: Boolean) {
+        context.sidekitDataStore.edit { preferences ->
+            preferences[KEY_INDENT_FROM_EDGE] = enabled
+        }
+    }
+
+    suspend fun setKeepScreenOn(enabled: Boolean) {
+        context.sidekitDataStore.edit { preferences ->
+            preferences[KEY_KEEP_SCREEN_ON] = enabled
         }
     }
 }

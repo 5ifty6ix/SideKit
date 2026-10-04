@@ -43,4 +43,29 @@ class ExampleUnitTest {
     val threeInchesInMm = 3.0f * 25.4f
     assertEquals(76.2f, threeInchesInMm, 0.001f)
   }
+
+  @Test
+  fun orientationConstants_areProperlyDefined() {
+    assertEquals("PORTRAIT", CalibrationDataStore.ORIENTATION_PORTRAIT)
+    assertEquals("LANDSCAPE", CalibrationDataStore.ORIENTATION_LANDSCAPE)
+    assertEquals("AUTO", CalibrationDataStore.ORIENTATION_AUTO)
+  }
+
+  @Test
+  fun flashlightEffects_containAllModes() {
+    val modes = com.sidekit.app.ui.screens.flashlight.FlashlightEffect.values()
+    assertTrue(modes.contains(com.sidekit.app.ui.screens.flashlight.FlashlightEffect.STEADY))
+    assertTrue(modes.contains(com.sidekit.app.ui.screens.flashlight.FlashlightEffect.STROBE))
+    assertTrue(modes.contains(com.sidekit.app.ui.screens.flashlight.FlashlightEffect.SOS))
+    assertTrue(modes.contains(com.sidekit.app.ui.screens.flashlight.FlashlightEffect.POLICE))
+  }
+
+  @Test
+  fun rulerMeasureModes_containAllModes() {
+    val modes = com.sidekit.app.ui.screens.ruler.RulerMeasureMode.values()
+    assertTrue(modes.contains(com.sidekit.app.ui.screens.ruler.RulerMeasureMode.POINT_TOUCH))
+    assertTrue(modes.contains(com.sidekit.app.ui.screens.ruler.RulerMeasureMode.SINGLE_SIDE))
+    assertTrue(modes.contains(com.sidekit.app.ui.screens.ruler.RulerMeasureMode.DUAL_CALIPER))
+    assertTrue(modes.contains(com.sidekit.app.ui.screens.ruler.RulerMeasureMode.AREA_BOX))
+  }
 }

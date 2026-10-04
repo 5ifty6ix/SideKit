@@ -22,6 +22,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CompassCalibration
+import androidx.compose.material.icons.filled.FlashOn
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Mic
@@ -89,6 +90,7 @@ data class SquareToolItem(
 fun ToolsHubScreen(
     onNavigateToRuler: () -> Unit,
     onNavigateToCalibration: () -> Unit,
+    onNavigateToFlashlight: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -111,6 +113,13 @@ fun ToolsHubScreen(
                 id = "ruler",
                 name = "Ruler",
                 icon = Icons.Default.Straighten,
+                isReady = true,
+                statusText = "Ready"
+            ),
+            SquareToolItem(
+                id = "flashlight",
+                name = "Screen Light",
+                icon = Icons.Default.FlashOn,
                 isReady = true,
                 statusText = "Ready"
             ),
@@ -139,13 +148,6 @@ fun ToolsHubScreen(
                 id = "compass",
                 name = "Compass",
                 icon = Icons.Default.CompassCalibration,
-                isReady = false,
-                statusText = "Soon"
-            ),
-            SquareToolItem(
-                id = "display",
-                name = "Display Info",
-                icon = Icons.Default.PhoneAndroid,
                 isReady = false,
                 statusText = "Soon"
             )
@@ -409,8 +411,10 @@ fun ToolsHubScreen(
                     SquareToolCard(
                         tool = tool,
                         onClick = {
-                            if (tool.isReady) {
+                            if (tool.id == "ruler") {
                                 onNavigateToRuler()
+                            } else if (tool.id == "flashlight") {
+                                onNavigateToFlashlight()
                             } else {
                                 scope.launch {
                                     snackbarHostState.showSnackbar("${tool.name} is coming in the next update")

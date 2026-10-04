@@ -11,6 +11,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.sidekit.app.ui.screens.calibration.CalibrationScreen
+import com.sidekit.app.ui.screens.flashlight.FlashlightScreen
 import com.sidekit.app.ui.screens.hub.ToolsHubScreen
 import com.sidekit.app.ui.screens.ruler.RulerScreen
 
@@ -18,6 +19,7 @@ sealed class Screen(val route: String) {
     object Hub : Screen("tools_hub")
     object Ruler : Screen("screen_ruler")
     object Calibration : Screen("calibration_wizard")
+    object Flashlight : Screen("screen_flashlight")
 }
 
 @Composable
@@ -45,6 +47,9 @@ fun SidekitNavHost(
                 },
                 onNavigateToCalibration = {
                     navController.navigate(Screen.Calibration.route)
+                },
+                onNavigateToFlashlight = {
+                    navController.navigate(Screen.Flashlight.route)
                 }
             )
         }
@@ -90,6 +95,28 @@ fun SidekitNavHost(
             }
         ) {
             CalibrationScreen(
+                onNavigateBack = {
+                    navController.popBackStack()
+                }
+            )
+        }
+
+        composable(
+            route = Screen.Flashlight.route,
+            enterTransition = {
+                slideIntoContainer(
+                    AnimatedContentTransitionScope.SlideDirection.Start,
+                    animationSpec = tween(300)
+                ) + fadeIn(animationSpec = tween(300))
+            },
+            exitTransition = {
+                slideOutOfContainer(
+                    AnimatedContentTransitionScope.SlideDirection.End,
+                    animationSpec = tween(300)
+                ) + fadeOut(animationSpec = tween(300))
+            }
+        ) {
+            FlashlightScreen(
                 onNavigateBack = {
                     navController.popBackStack()
                 }
