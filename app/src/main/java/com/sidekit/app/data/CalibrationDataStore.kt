@@ -23,6 +23,7 @@ class CalibrationDataStore(private val context: Context) {
         val KEY_CONTINUOUS_MODE = booleanPreferencesKey("continuous_scroll_mode")
         val KEY_HAPTICS_ENABLED = booleanPreferencesKey("tactile_haptics_enabled")
         val KEY_UNIT_PREFERENCE = stringPreferencesKey("measurement_unit_preference")
+        val KEY_THEME_MODE = stringPreferencesKey("app_theme_mode")
 
         // Standard ISO/IEC 7810 ID-1 dimensions (Credit card / Driver's license)
         const val STANDARD_CARD_WIDTH_MM = 85.60f
@@ -36,6 +37,10 @@ class CalibrationDataStore(private val context: Context) {
         const val UNIT_BOTH = "BOTH"
         const val UNIT_METRIC = "METRIC"
         const val UNIT_IMPERIAL = "IMPERIAL"
+
+        const val THEME_SYSTEM = "SYSTEM"
+        const val THEME_LIGHT = "LIGHT"
+        const val THEME_DARK = "DARK"
 
         @Volatile
         private var INSTANCE: CalibrationDataStore? = null
@@ -95,6 +100,18 @@ class CalibrationDataStore(private val context: Context) {
             preferences[KEY_UNIT_PREFERENCE] ?: UNIT_BOTH
         }
 
+    val themeModeFlow: Flow<String> = context.sidekitDataStore.data
+        .catch { exception ->
+            if (exception is IOException) {
+                emit(emptyPreferences())
+            } else {
+                throw exception
+            }
+        }
+        .map { preferences ->
+            preferences[KEY_THEME_MODE] ?: THEME_SYSTEM
+        }
+
     suspend fun setCalibrationFactor(factor: Float) {
         val clamped = factor.coerceIn(MIN_CALIBRATION_FACTOR, MAX_CALIBRATION_FACTOR)
         context.sidekitDataStore.edit { preferences ->
@@ -123,6 +140,12 @@ class CalibrationDataStore(private val context: Context) {
     suspend fun setUnitPreference(unit: String) {
         context.sidekitDataStore.edit { preferences ->
             preferences[KEY_UNIT_PREFERENCE] = unit
+        }
+    }
+
+    suspend fun setThemeMode(mode: String) {
+        context.sidekitDataStore.edit { preferences ->
+            preferences[KEY_THEME_MODE] = mode
         }
     }
 }

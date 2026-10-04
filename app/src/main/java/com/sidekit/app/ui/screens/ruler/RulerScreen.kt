@@ -6,12 +6,15 @@ import android.content.Context
 import android.os.Build
 import android.view.HapticFeedbackConstants
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -76,6 +79,8 @@ import androidx.compose.ui.unit.sp
 import com.sidekit.app.data.CalibrationDataStore
 import com.sidekit.app.ui.theme.CaliperBottomMatte
 import com.sidekit.app.ui.theme.CaliperTopMatte
+import androidx.compose.ui.input.pointer.positionChanged
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -99,6 +104,15 @@ fun RulerScreen(
     var isContinuousMode by remember { mutableStateOf(false) }
     LaunchedEffect(continuousModeSaved) {
         isContinuousMode = continuousModeSaved
+    }
+
+    // Auto-fade controls: fades out top and bottom navigation after opening
+    var controlsVisible by remember { mutableStateOf(true) }
+    LaunchedEffect(controlsVisible) {
+        if (controlsVisible) {
+            delay(2800)
+            controlsVisible = false
+        }
     }
 
     // Hardware Display Metrics
@@ -181,23 +195,36 @@ fun RulerScreen(
             }
         }
 
-        // Ruler Background Canvas with dynamic pointer drag if continuous mode enabled
+        // Ruler Background Canvas with dynamic tap-to-toggle and scroll gestures
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .then(
-                    if (isContinuousMode) {
-                        Modifier.pointerInput(Unit) {
-                            detectDragGestures { change, dragAmount ->
-                                change.consume()
-                                scrollOffsetPx += dragAmount.y
-                                triggerTick()
+                .pointerInput(isContinuousMode) {
+                    awaitEachGesture {
+                        val down = awaitFirstDown(requireUnconsumed = false)
+                        var isDrag = false
+                        var lastY = down.position.y
+                        do {
+                            val event = awaitPointerEvent()
+                            val change = event.changes.firstOrNull() ?: break
+                            if (change.positionChanged()) {
+                                val dragY = change.position.y - lastY
+                                lastY = change.position.y
+                                if (abs(dragY) > 2f) {
+                                    isDrag = true
+                                    if (isContinuousMode) {
+                                        change.consume()
+                                        scrollOffsetPx += dragY
+                                        triggerTick()
+                                    }
+                                }
                             }
+                        } while (event.changes.any { it.pressed })
+                        if (!isDrag) {
+                            controlsVisible = !controlsVisible
                         }
-                    } else {
-                        Modifier
                     }
-                )
+                }
         ) {
             RulerCanvas(
                 pixelsPerMm = pixelsPerMm,
@@ -277,88 +304,120 @@ fun RulerScreen(
             )
         }
 
-        // Top Controls Overlay Bar
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .statusBarsPadding()
-                .padding(horizontal = 16.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+        // Top Controls Overlay Bar (Fades away for distraction-free measuring)
+        AnimatedVisibility(
+            visible = controlsVisible,
+            enter = fadeIn(animationSpec = tween(300)) + slideInVertically(animationSpec = tween(300)) { -it },
+            exit = fadeOut(animationSpec = tween(400)) + slideOutVertically(animationSpec = tween(400)) { -it },
+            modifier = Modifier.align(Alignment.TopCenter)
         ) {
-            Surface(
-                shape = CircleShape,
-                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.88f),
-                shadowElevation = 4.dp
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .statusBarsPadding()
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                IconButton(
-                    onClick = onNavigateBack,
-                    modifier = Modifier.testTag("ruler_back_button")
+                Surface(
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.90f),
+                    shadowElevation = 4.dp
                 ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Back to Hub",
-                        tint = MaterialTheme.colorScheme.onSurface
-                    )
+                    IconButton(
+                        onClick = onNavigateBack,
+                        modifier = Modifier.testTag("ruler_back_button")
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Back to Hub",
+                            tint = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+                }
+
+                Surface(
+                    shape = RoundedCornerShape(20.dp),
+                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.90f),
+                    shadowElevation = 4.dp
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        // Continuous mode toggle
+                        IconButton(
+                            onClick = {
+                                val newMode = !isContinuousMode
+                                isContinuousMode = newMode
+                                scope.launch { dataStore.setContinuousMode(newMode) }
+                                triggerTick()
+                            },
+                            modifier = Modifier.testTag("continuous_mode_toggle")
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.SwapVert,
+                                contentDescription = "Toggle Continuous Scroll",
+                                tint = if (isContinuousMode) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+
+                        // Reset calipers & scroll offset
+                        IconButton(
+                            onClick = {
+                                scrollOffsetPx = 0f
+                                topCaliperY = screenHeightPx * 0.28f
+                                bottomCaliperY = screenHeightPx * 0.68f
+                                triggerTick()
+                            },
+                            modifier = Modifier.testTag("reset_calipers_button")
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.RestartAlt,
+                                contentDescription = "Reset Calipers",
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+
+                        // Calibration wizard button
+                        IconButton(
+                            onClick = onNavigateToCalibration,
+                            modifier = Modifier.testTag("ruler_calibration_button")
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Tune,
+                                contentDescription = "Calibrate Screen",
+                                tint = if (calibrationFactor != 1.0f) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
                 }
             }
+        }
 
+        // Bottom Controls & Status (Fades away automatically)
+        AnimatedVisibility(
+            visible = controlsVisible,
+            enter = fadeIn(animationSpec = tween(300)) + slideInVertically(animationSpec = tween(300)) { it },
+            exit = fadeOut(animationSpec = tween(400)) + slideOutVertically(animationSpec = tween(400)) { it },
+            modifier = Modifier.align(Alignment.BottomCenter)
+        ) {
             Surface(
-                shape = RoundedCornerShape(20.dp),
-                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.90f),
-                shadowElevation = 4.dp
+                modifier = Modifier
+                    .navigationBarsPadding()
+                    .padding(bottom = 14.dp),
+                shape = RoundedCornerShape(16.dp),
+                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.88f),
+                shadowElevation = 3.dp,
+                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
             ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    // Continuous mode toggle
-                    IconButton(
-                        onClick = {
-                            val newMode = !isContinuousMode
-                            isContinuousMode = newMode
-                            scope.launch { dataStore.setContinuousMode(newMode) }
-                            triggerTick()
-                        },
-                        modifier = Modifier.testTag("continuous_mode_toggle")
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.SwapVert,
-                            contentDescription = "Toggle Continuous Scroll",
-                            tint = if (isContinuousMode) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-
-                    // Reset calipers & scroll offset
-                    IconButton(
-                        onClick = {
-                            scrollOffsetPx = 0f
-                            topCaliperY = screenHeightPx * 0.28f
-                            bottomCaliperY = screenHeightPx * 0.68f
-                            triggerTick()
-                        },
-                        modifier = Modifier.testTag("reset_calipers_button")
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.RestartAlt,
-                            contentDescription = "Reset Calipers",
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-
-                    // Calibration wizard button
-                    IconButton(
-                        onClick = onNavigateToCalibration,
-                        modifier = Modifier.testTag("ruler_calibration_button")
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Tune,
-                            contentDescription = "Calibrate Screen",
-                            tint = if (calibrationFactor != 1.0f) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
+                Text(
+                    text = "Tap screen to toggle controls",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)
+                )
             }
         }
 

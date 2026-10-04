@@ -25,7 +25,10 @@ import androidx.compose.material.icons.filled.CompassCalibration
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.PhoneAndroid
+import androidx.compose.material.icons.filled.RadioButtonChecked
+import androidx.compose.material.icons.filled.RadioButtonUnchecked
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.Straighten
 import androidx.compose.material.icons.filled.SwapHoriz
@@ -95,9 +98,12 @@ fun ToolsHubScreen(
     val dataStore = remember { CalibrationDataStore.getInstance(context) }
     val calibrationFactor by dataStore.calibrationFactorFlow.collectAsState(initial = 1.0f)
     val hapticsEnabled by dataStore.hapticsEnabledFlow.collectAsState(initial = true)
+    val currentThemeMode by dataStore.themeModeFlow.collectAsState(initial = CalibrationDataStore.THEME_SYSTEM)
+    val unitPreference by dataStore.unitPreferenceFlow.collectAsState(initial = CalibrationDataStore.UNIT_BOTH)
 
     var menuExpanded by remember { mutableStateOf(false) }
     var showAboutDialog by remember { mutableStateOf(false) }
+    var showThemeDialog by remember { mutableStateOf(false) }
 
     val toolsList = remember {
         listOf(
@@ -154,10 +160,10 @@ fun ToolsHubScreen(
             TopAppBar(
                 title = {
                     Text(
-                        text = "SideKit",
+                        text = "Sidekit",
                         style = MaterialTheme.typography.titleLarge.copy(
                             fontWeight = FontWeight.Bold,
-                            letterSpacing = 0.5.sp
+                            letterSpacing = 0.2.sp
                         ),
                         color = MaterialTheme.colorScheme.onBackground
                     )
@@ -170,20 +176,20 @@ fun ToolsHubScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Menu,
-                                contentDescription = "Main Menu",
+                                contentDescription = "Menu",
                                 tint = MaterialTheme.colorScheme.onBackground
                             )
                         }
 
-                        // 3-Line Menu Dropdown
+                        // 3-Line Dropdown Menu containing all secondary actions & settings
                         DropdownMenu(
                             expanded = menuExpanded,
                             onDismissRequest = { menuExpanded = false },
                             modifier = Modifier
                                 .background(MaterialTheme.colorScheme.surface)
-                                .clip(RoundedCornerShape(12.dp))
+                                .clip(RoundedCornerShape(14.dp))
                         ) {
-                            // Calibration Wizard
+                            // 1. Screen Calibration
                             DropdownMenuItem(
                                 text = {
                                     Column {
@@ -192,7 +198,7 @@ fun ToolsHubScreen(
                                             style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium)
                                         )
                                         Text(
-                                            text = if (calibrationFactor == 1.0f) "Default (1.000x)" else "Calibrated (${String.format("%.3fx", calibrationFactor)})",
+                                            text = if (calibrationFactor == 1.0f) "Factory (1.000x)" else "Calibrated (${String.format("%.3fx", calibrationFactor)})",
                                             style = MaterialTheme.typography.labelSmall,
                                             color = MaterialTheme.colorScheme.primary
                                         )
@@ -213,11 +219,93 @@ fun ToolsHubScreen(
                             )
 
                             HorizontalDivider(
-                                color = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f),
+                                color = MaterialTheme.colorScheme.outline.copy(alpha = 0.25f),
                                 modifier = Modifier.padding(vertical = 4.dp)
                             )
 
-                            // Haptics Toggle
+                            // 2. Appearance Theme
+                            DropdownMenuItem(
+                                text = {
+                                    Column {
+                                        Text(
+                                            text = "Appearance Theme",
+                                            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium)
+                                        )
+                                        Text(
+                                            text = when (currentThemeMode) {
+                                                CalibrationDataStore.THEME_LIGHT -> "Light (Off-White)"
+                                                CalibrationDataStore.THEME_DARK -> "Dark (Warm Charcoal)"
+                                                else -> "System Default"
+                                            },
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.primary
+                                        )
+                                    }
+                                },
+                                leadingIcon = {
+                                    Icon(
+                                        imageVector = Icons.Default.Palette,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                },
+                                onClick = {
+                                    menuExpanded = false
+                                    showThemeDialog = true
+                                },
+                                modifier = Modifier.testTag("menu_theme_item")
+                            )
+
+                            HorizontalDivider(
+                                color = MaterialTheme.colorScheme.outline.copy(alpha = 0.25f),
+                                modifier = Modifier.padding(vertical = 4.dp)
+                            )
+
+                            // 3. Unit System Preference
+                            DropdownMenuItem(
+                                text = {
+                                    Column {
+                                        Text(
+                                            text = "Measurement Units",
+                                            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium)
+                                        )
+                                        Text(
+                                            text = when (unitPreference) {
+                                                CalibrationDataStore.UNIT_METRIC -> "Metric (mm / cm)"
+                                                CalibrationDataStore.UNIT_IMPERIAL -> "Imperial (inches)"
+                                                else -> "Dual (Metric & Imperial)"
+                                            },
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.primary
+                                        )
+                                    }
+                                },
+                                leadingIcon = {
+                                    Icon(
+                                        imageVector = Icons.Default.Straighten,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                },
+                                onClick = {
+                                    val nextUnit = when (unitPreference) {
+                                        CalibrationDataStore.UNIT_BOTH -> CalibrationDataStore.UNIT_METRIC
+                                        CalibrationDataStore.UNIT_METRIC -> CalibrationDataStore.UNIT_IMPERIAL
+                                        else -> CalibrationDataStore.UNIT_BOTH
+                                    }
+                                    scope.launch {
+                                        dataStore.setUnitPreference(nextUnit)
+                                    }
+                                },
+                                modifier = Modifier.testTag("menu_unit_item")
+                            )
+
+                            HorizontalDivider(
+                                color = MaterialTheme.colorScheme.outline.copy(alpha = 0.25f),
+                                modifier = Modifier.padding(vertical = 4.dp)
+                            )
+
+                            // 4. Haptic Feedback Toggle
                             DropdownMenuItem(
                                 text = {
                                     Row(
@@ -259,15 +347,15 @@ fun ToolsHubScreen(
                             )
 
                             HorizontalDivider(
-                                color = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f),
+                                color = MaterialTheme.colorScheme.outline.copy(alpha = 0.25f),
                                 modifier = Modifier.padding(vertical = 4.dp)
                             )
 
-                            // About
+                            // 5. About Sidekit
                             DropdownMenuItem(
                                 text = {
                                     Text(
-                                        text = "About SideKit",
+                                        text = "About Sidekit",
                                         style = MaterialTheme.typography.bodyMedium
                                     )
                                 },
@@ -341,7 +429,7 @@ fun ToolsHubScreen(
             onDismissRequest = { showAboutDialog = false },
             title = {
                 Text(
-                    text = "SideKit",
+                    text = "Sidekit",
                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
                 )
             },
@@ -362,6 +450,71 @@ fun ToolsHubScreen(
             confirmButton = {
                 TextButton(onClick = { showAboutDialog = false }) {
                     Text("OK", color = MaterialTheme.colorScheme.primary)
+                }
+            }
+        )
+    }
+
+    // Appearance Theme Selection Dialog
+    if (showThemeDialog) {
+        AlertDialog(
+            onDismissRequest = { showThemeDialog = false },
+            title = {
+                Text(
+                    text = "Appearance Theme",
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
+                )
+            },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    val themeOptions = listOf(
+                        Triple(CalibrationDataStore.THEME_SYSTEM, "System Default", "Follows Android system appearance"),
+                        Triple(CalibrationDataStore.THEME_LIGHT, "Light (Off-White)", "Crisp #f4f4f1 & emerald green tones"),
+                        Triple(CalibrationDataStore.THEME_DARK, "Dark (Warm Charcoal)", "Matte #1a1815 & jade mint tones")
+                    )
+
+                    themeOptions.forEach { (mode, title, desc) ->
+                        val isSelected = currentThemeMode == mode
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(12.dp))
+                                .clickable {
+                                    scope.launch {
+                                        dataStore.setThemeMode(mode)
+                                    }
+                                    showThemeDialog = false
+                                }
+                                .padding(vertical = 10.dp, horizontal = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                imageVector = if (isSelected) Icons.Default.RadioButtonChecked else Icons.Default.RadioButtonUnchecked,
+                                contentDescription = null,
+                                tint = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Spacer(modifier = Modifier.width(12.dp))
+                            Column {
+                                Text(
+                                    text = title,
+                                    style = MaterialTheme.typography.bodyMedium.copy(
+                                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
+                                    ),
+                                    color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+                                )
+                                Text(
+                                    text = desc,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showThemeDialog = false }) {
+                    Text("Close", color = MaterialTheme.colorScheme.primary)
                 }
             }
         )
