@@ -1,0 +1,6 @@
+{
+  "name": "Sidekit",
+  "description": "Precision offline utility toolkit with screen ruler, dual calipers, and calibration.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
