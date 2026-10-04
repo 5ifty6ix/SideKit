@@ -22,16 +22,16 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Setup Gradle
+      - name: Setup Gradle 9.3.1
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.7'
+          gradle-version: '9.3.1'
 
       - name: Generate Wrapper if Missing
         run: |
           if [ ! -f "gradlew" ]; then
-            echo "gradlew not found. Generating it in the cloud..."
-            gradle wrapper
+            echo "gradlew not found. Generating it in the cloud with Gradle 9.3.1..."
+            gradle wrapper --gradle-version 9.3.1
           fi
           chmod +x gradlew
 
