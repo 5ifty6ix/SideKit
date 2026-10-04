@@ -15,8 +15,9 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.sidekit.app.ui.theme.AmberAccent
-import com.sidekit.app.ui.theme.CyanNeon
+import com.sidekit.app.ui.theme.CaliperBottomMatte
+import com.sidekit.app.ui.theme.CaliperGuideHighlight
+import com.sidekit.app.ui.theme.CaliperTopMatte
 import kotlin.math.ceil
 import kotlin.math.floor
 
@@ -94,12 +95,12 @@ fun RulerCanvas(
 
         // Subtle subtle background tint for measurement gutters
         drawRect(
-            color = primaryColor.copy(alpha = 0.03f),
+            color = primaryColor.copy(alpha = 0.04f),
             topLeft = Offset(0f, 0f),
             size = androidx.compose.ui.geometry.Size(metricGutterWidth, height)
         )
         drawRect(
-            color = AmberAccent.copy(alpha = 0.03f),
+            color = CaliperBottomMatte.copy(alpha = 0.04f),
             topLeft = Offset(width - imperialGutterWidth, 0f),
             size = androidx.compose.ui.geometry.Size(imperialGutterWidth, height)
         )
@@ -108,7 +109,7 @@ fun RulerCanvas(
         val calTop = minOf(topCaliperY, bottomCaliperY)
         val calBottom = maxOf(topCaliperY, bottomCaliperY)
         drawRect(
-            color = CyanNeon.copy(alpha = 0.04f),
+            color = CaliperGuideHighlight,
             topLeft = Offset(0f, calTop),
             size = androidx.compose.ui.geometry.Size(width, calBottom - calTop)
         )
@@ -201,7 +202,7 @@ fun RulerCanvas(
                 }
 
                 val tickColor = when {
-                    isInch -> AmberAccent
+                    isInch -> CaliperBottomMatte
                     isHalfInch -> onSurfaceColor.copy(alpha = 0.85f)
                     isQuarterInch -> onSurfaceColor.copy(alpha = 0.65f)
                     else -> subtleTickColor

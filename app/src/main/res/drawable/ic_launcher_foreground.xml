@@ -7,82 +7,82 @@
     <group
         android:pivotX="54"
         android:pivotY="54">
-        <!-- Vertical Ruler Body -->
+        <!-- Vertical Ruler Body (Matte Slate Pine) -->
         <path
-            android:fillColor="#1E293B"
-            android:strokeColor="#38BDF8"
+            android:fillColor="#1F2C23"
+            android:strokeColor="#52B788"
             android:strokeWidth="1.5"
             android:pathData="M32,26 h22 a4,4 0 0 1 4,4 v48 a4,4 0 0 1 -4,4 h-22 a4,4 0 0 1 -4,-4 v-48 a4,4 0 0 1 4,-4 z" />
 
-        <!-- Metric Tick Marks along left edge of ruler -->
+        <!-- Metric Tick Marks along left edge of ruler (Matte Sage & Off-white) -->
         <path
-            android:strokeColor="#00E5FF"
+            android:strokeColor="#52B788"
             android:strokeWidth="1.8"
             android:strokeLineCap="round"
             android:pathData="M28,32 h16" />
         <path
-            android:strokeColor="#94A3B8"
+            android:strokeColor="#A5B6A8"
             android:strokeWidth="1.2"
             android:strokeLineCap="round"
             android:pathData="M28,38 h8" />
         <path
-            android:strokeColor="#00E5FF"
+            android:strokeColor="#52B788"
             android:strokeWidth="1.5"
             android:strokeLineCap="round"
             android:pathData="M28,44 h12" />
         <path
-            android:strokeColor="#94A3B8"
+            android:strokeColor="#A5B6A8"
             android:strokeWidth="1.2"
             android:strokeLineCap="round"
             android:pathData="M28,50 h8" />
         <path
-            android:strokeColor="#00E5FF"
+            android:strokeColor="#52B788"
             android:strokeWidth="1.8"
             android:strokeLineCap="round"
             android:pathData="M28,56 h16" />
         <path
-            android:strokeColor="#94A3B8"
+            android:strokeColor="#A5B6A8"
             android:strokeWidth="1.2"
             android:strokeLineCap="round"
             android:pathData="M28,62 h8" />
         <path
-            android:strokeColor="#00E5FF"
+            android:strokeColor="#52B788"
             android:strokeWidth="1.5"
             android:strokeLineCap="round"
             android:pathData="M28,68 h12" />
         <path
-            android:strokeColor="#00E5FF"
+            android:strokeColor="#52B788"
             android:strokeWidth="1.8"
             android:strokeLineCap="round"
             android:pathData="M28,74 h16" />
 
-        <!-- Caliper Slide Jaw (Top) -->
+        <!-- Caliper Slide Jaw (Top - Matte Sage) -->
         <path
-            android:fillColor="#00E5FF"
+            android:fillColor="#52B788"
             android:pathData="M48,32 h28 a3,3 0 0 1 3,3 v2 a3,3 0 0 1 -3,3 h-28 z" />
         <path
-            android:fillColor="#38BDF8"
+            android:fillColor="#74C69D"
             android:pathData="M73,31 a5,5 0 0 1 5,5 v0 a5,5 0 0 1 -5,5 h-4 v-10 z" />
 
-        <!-- Caliper Slide Jaw (Bottom) -->
+        <!-- Caliper Slide Jaw (Bottom - Warm Ochre) -->
         <path
-            android:fillColor="#00E5FF"
+            android:fillColor="#DDA15E"
             android:pathData="M48,68 h28 a3,3 0 0 1 3,3 v2 a3,3 0 0 1 -3,3 h-28 z" />
         <path
-            android:fillColor="#38BDF8"
+            android:fillColor="#E9C46A"
             android:pathData="M73,67 a5,5 0 0 1 5,5 v0 a5,5 0 0 1 -5,5 h-4 v-10 z" />
 
         <!-- Measurement Dimension Line & Arrows between jaws -->
         <path
-            android:strokeColor="#F59E0B"
+            android:strokeColor="#DDA15E"
             android:strokeWidth="1.5"
             android:strokeLineCap="round"
             android:pathData="M66,40 v24" />
         <path
-            android:fillColor="#F59E0B"
+            android:fillColor="#DDA15E"
             android:pathData="M66,38 l-2.5,4.5 h5 z" />
         <path
-            android:fillColor="#F59E0B"
+            android:fillColor="#DDA15E"
             android:pathData="M66,66 l-2.5,-4.5 h5 z" />
     </group>
 </vector>

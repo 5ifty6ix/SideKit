@@ -70,9 +70,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.sidekit.app.data.CalibrationDataStore
-import com.sidekit.app.ui.theme.AmberAccent
-import com.sidekit.app.ui.theme.CyanNeon
-import com.sidekit.app.ui.theme.MintSuccess
+import com.sidekit.app.ui.theme.AmberMatteWarm
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 
@@ -208,13 +206,13 @@ fun CalibrationScreen(
                         modifier = Modifier
                             .size(38.dp)
                             .clip(CircleShape)
-                            .background(CyanNeon.copy(alpha = 0.15f)),
+                            .background(MaterialTheme.colorScheme.primaryContainer),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = Icons.Default.CreditCard,
                             contentDescription = null,
-                            tint = CyanNeon,
+                            tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(20.dp)
                         )
                     }
@@ -241,10 +239,10 @@ fun CalibrationScreen(
                     modifier = Modifier
                         .size(width = guideWidthDp, height = guideHeightDp)
                         .clip(RoundedCornerShape(10.dp))
-                        .background(CyanNeon.copy(alpha = 0.08f))
+                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.08f))
                         .border(
                             width = 2.dp,
-                            color = CyanNeon,
+                            color = MaterialTheme.colorScheme.primary,
                             shape = RoundedCornerShape(10.dp)
                         )
                         .testTag("calibration_card_guide")
@@ -255,7 +253,7 @@ fun CalibrationScreen(
                             .padding(start = 16.dp, top = 18.dp)
                             .size(width = 26.dp, height = 20.dp)
                             .clip(RoundedCornerShape(4.dp))
-                            .border(1.dp, AmberAccent.copy(alpha = 0.6f), RoundedCornerShape(4.dp))
+                            .border(1.dp, AmberMatteWarm.copy(alpha = 0.6f), RoundedCornerShape(4.dp))
                     )
 
                     // Dimension label inside card outline
@@ -268,7 +266,7 @@ fun CalibrationScreen(
                             fontSize = 11.sp,
                             textAlign = TextAlign.Center
                         ),
-                        color = CyanNeon
+                        color = MaterialTheme.colorScheme.primary
                     )
                 }
             }
@@ -298,7 +296,7 @@ fun CalibrationScreen(
                                 fontFamily = FontFamily.Monospace,
                                 fontWeight = FontWeight.Bold
                             ),
-                            color = if (currentFactor == 1.0f) MaterialTheme.colorScheme.onSurface else AmberAccent
+                            color = if (currentFactor == 1.0f) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.primary
                         )
                     }
 
@@ -314,7 +312,7 @@ fun CalibrationScreen(
                                 fontFamily = FontFamily.Monospace,
                                 fontWeight = FontWeight.SemiBold
                             ),
-                            color = if (abs(percentageDiff) < 0.1f) MintSuccess else AmberAccent
+                            color = if (abs(percentageDiff) < 0.1f) MaterialTheme.colorScheme.primary else AmberMatteWarm
                         )
                     }
                 }
@@ -349,8 +347,8 @@ fun CalibrationScreen(
                             .fillMaxWidth()
                             .testTag("calibration_slider"),
                         colors = SliderDefaults.colors(
-                            thumbColor = CyanNeon,
-                            activeTrackColor = CyanNeon,
+                            thumbColor = MaterialTheme.colorScheme.primary,
+                            activeTrackColor = MaterialTheme.colorScheme.primary,
                             inactiveTrackColor = MaterialTheme.colorScheme.surfaceVariant
                         )
                     )

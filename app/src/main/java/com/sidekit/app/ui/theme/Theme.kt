@@ -1,76 +1,64 @@
 package com.sidekit.app.ui.theme
 
 import android.app.Activity
-import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 
-private val DarkColorScheme = darkColorScheme(
-    primary = CyanNeon,
-    onPrimary = AmoledBackground,
-    primaryContainer = BlueSurface,
-    onPrimaryContainer = CyanNeon,
-    secondary = AmberAccent,
-    onSecondary = AmoledBackground,
-    secondaryContainer = DarkSurfaceHighlight,
-    onSecondaryContainer = AmberAccent,
-    tertiary = MintSuccess,
-    onTertiary = AmoledBackground,
-    background = AmoledBackground,
-    onBackground = TextPrimaryDark,
-    surface = DarkSurface,
-    onSurface = TextPrimaryDark,
-    surfaceVariant = DarkSurfaceElevated,
-    onSurfaceVariant = TextSecondaryDark,
-    outline = DarkBorder,
-    outlineVariant = TickMinorDark
+private val MatteDarkColorScheme = darkColorScheme(
+    primary = GreenMatteSage,
+    onPrimary = MatteDarkBackground,
+    primaryContainer = GreenMatteDark,
+    onPrimaryContainer = GreenMattePale,
+    secondary = AmberMatteWarm,
+    onSecondary = MatteDarkBackground,
+    secondaryContainer = MatteDarkHighlight,
+    onSecondaryContainer = AmberMatteWarm,
+    tertiary = GreenMatteLight,
+    onTertiary = MatteDarkBackground,
+    background = MatteDarkBackground,
+    onBackground = TextLightPrimary,
+    surface = MatteDarkSurface,
+    onSurface = TextLightPrimary,
+    surfaceVariant = MatteDarkElevated,
+    onSurfaceVariant = TextLightSecondary,
+    outline = MatteDarkBorder,
+    outlineVariant = EarthBorder
 )
 
-private val LightColorScheme = lightColorScheme(
-    primary = BlueDeep,
-    onPrimary = LightSurface,
-    primaryContainer = LightSurfaceHighlight,
-    onPrimaryContainer = BlueDeep,
-    secondary = AmberAccent,
-    onSecondary = LightSurface,
-    secondaryContainer = LightSurfaceElevated,
-    onSecondaryContainer = AmberAccent,
-    tertiary = MintSuccess,
-    onTertiary = LightSurface,
-    background = LightBackground,
-    onBackground = TextPrimaryLight,
-    surface = LightSurface,
-    onSurface = TextPrimaryLight,
-    surfaceVariant = LightSurfaceElevated,
-    onSurfaceVariant = TextSecondaryLight,
-    outline = LightBorder,
-    outlineVariant = TickMinorLight
+private val MatteLightColorScheme = lightColorScheme(
+    primary = GreenMattePrimary,
+    onPrimary = OffWhiteSurface,
+    primaryContainer = GreenMattePale,
+    onPrimaryContainer = GreenMatteDark,
+    secondary = OliveMatte,
+    onSecondary = OffWhiteSurface,
+    secondaryContainer = OffWhiteElevated,
+    onSecondaryContainer = GreenMatteDark,
+    tertiary = GreenMatteMedium,
+    onTertiary = OffWhiteSurface,
+    background = OffWhiteBackground,
+    onBackground = TextDarkPrimary,
+    surface = OffWhiteSurface,
+    onSurface = TextDarkPrimary,
+    surfaceVariant = OffWhiteElevated,
+    onSurfaceVariant = TextDarkSecondary,
+    outline = OffWhiteBorder,
+    outlineVariant = SandMatte
 )
 
 @Composable
 fun SidekitTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    dynamicColor: Boolean = false, // Default to custom precision tech palette
     content: @Composable () -> Unit
 ) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
-    }
+    val colorScheme = if (darkTheme) MatteDarkColorScheme else MatteLightColorScheme
 
     val view = LocalView.current
     if (!view.isInEditMode) {

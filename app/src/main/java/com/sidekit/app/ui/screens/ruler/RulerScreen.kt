@@ -74,9 +74,8 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.sidekit.app.data.CalibrationDataStore
-import com.sidekit.app.ui.theme.AmberAccent
-import com.sidekit.app.ui.theme.CyanNeon
-import com.sidekit.app.ui.theme.MintSuccess
+import com.sidekit.app.ui.theme.CaliperBottomMatte
+import com.sidekit.app.ui.theme.CaliperTopMatte
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -213,7 +212,7 @@ fun RulerScreen(
         // Top Caliper Drag Line & Handle
         CaliperLine(
             yPosition = topCaliperY,
-            accentColor = CyanNeon,
+            accentColor = CaliperTopMatte,
             label = "TOP CALIPER",
             screenWidthPx = screenWidthPx,
             onDrag = { dragY ->
@@ -230,7 +229,7 @@ fun RulerScreen(
         // Bottom Caliper Drag Line & Handle
         CaliperLine(
             yPosition = bottomCaliperY,
-            accentColor = AmberAccent,
+            accentColor = CaliperBottomMatte,
             label = "BOTTOM CALIPER",
             screenWidthPx = screenWidthPx,
             onDrag = { dragY ->
@@ -327,7 +326,7 @@ fun RulerScreen(
                         Icon(
                             imageVector = Icons.Default.SwapVert,
                             contentDescription = "Toggle Continuous Scroll",
-                            tint = if (isContinuousMode) CyanNeon else MaterialTheme.colorScheme.onSurfaceVariant
+                            tint = if (isContinuousMode) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
 
@@ -356,7 +355,7 @@ fun RulerScreen(
                         Icon(
                             imageVector = Icons.Default.Tune,
                             contentDescription = "Calibrate Screen",
-                            tint = if (calibrationFactor != 1.0f) AmberAccent else MaterialTheme.colorScheme.onSurfaceVariant
+                            tint = if (calibrationFactor != 1.0f) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
@@ -470,7 +469,7 @@ private fun MeasurementPill(
         color = MaterialTheme.colorScheme.surface,
         border = androidx.compose.foundation.BorderStroke(
             width = 1.5.dp,
-            color = CyanNeon.copy(alpha = 0.5f)
+            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)
         )
     ) {
         Row(
@@ -486,7 +485,7 @@ private fun MeasurementPill(
                         fontFamily = FontFamily.Monospace,
                         fontWeight = FontWeight.Bold
                     ),
-                    color = CyanNeon
+                    color = MaterialTheme.colorScheme.primary
                 )
                 Text(
                     text = String.format("%.2f cm", distanceCm),
@@ -513,7 +512,7 @@ private fun MeasurementPill(
                         fontFamily = FontFamily.Monospace,
                         fontWeight = FontWeight.Bold
                     ),
-                    color = AmberAccent
+                    color = CaliperBottomMatte
                 )
                 Text(
                     text = inchFraction,
